@@ -1,133 +1,55 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
-icon: 'star'
+title: "Dirty Frag: Universal Linux LPE"
+description: "Dirty Frag is a Linux kernel privilege escalation vulnerability class that chains two page-cache write bugs to achieve root on major distributions."
 ---
 
-## Setting up
+Dirty Frag is a Linux kernel Local Privilege Escalation (LPE) vulnerability class discovered and reported by [Hyunwoo Kim (@v4bel)](https://x.com/v4bel). It chains the **xfrm-ESP Page-Cache Write** vulnerability (`CVE-2026-43284`) and the **RxRPC Page-Cache Write** vulnerability (`CVE-2026-43500`) to obtain root privileges on all major Linux distributions — including Ubuntu, RHEL, Fedora, openSUSE, CentOS, and AlmaLinux — without requiring any race condition.
 
-Get your documentation site up and running in minutes.
+<Warning>
+This exploit is published as accurate technical information following consultation with linux-distros maintainers. **Do not use it on systems you are not authorized to test.**
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
+After running the exploit, the page cache is contaminated. Clear it with `echo 3 > /proc/sys/vm/drop_caches` or reboot.
+</Warning>
 
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Introduction" icon="circle-info" href="/introduction">
+    Overview of the Dirty Frag vulnerability class, its relationship to Dirty Pipe and Copy Fail, and how the chain works.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Affected versions" icon="list-check" href="/affected-versions">
+    Kernel version ranges and tested distribution versions that are vulnerable to Dirty Frag.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Mitigation" icon="shield" href="/mitigation">
+    Immediate workarounds to block the vulnerable kernel modules while patches are distributed.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Running the exploit" icon="terminal" href="/running-the-exploit">
+    How to compile and run the PoC exploit, including cleanup steps to restore system stability.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## Technical analysis
 
-Everything you need to create world-class documentation.
+<CardGroup cols={2}>
+  <Card title="xfrm-ESP Page-Cache Write" icon="lock" href="/xfrm-esp-page-cache-write">
+    Root cause, exploit flow, and patch for the ESP input path that bypasses `skb_cow_data` and STOREs 4 bytes into read-only page cache.
+  </Card>
+  <Card title="RxRPC Page-Cache Write" icon="network-wired" href="/rxrpc-page-cache-write">
+    Root cause, exploit flow, and patch for the RxRPC in-place decrypt that overwrites `/etc/passwd` page cache via `pcbc(fcrypt)`.
+  </Card>
+  <Card title="Vulnerability chaining" icon="link" href="/chaining">
+    How chaining the ESP and RxRPC variants eliminates each other's blind spots to achieve universal distribution coverage.
+  </Card>
+  <Card title="Exploit internals" icon="microchip" href="/exploit-internals">
+    Deep dive into the C exploit code: namespace setup, SA registration, splice mechanics, and brute-force key search.
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## CVEs and status
 
-## Make your content agent ready
+| CVE | Vulnerability | Status |
+|-----|--------------|--------|
+| CVE-2026-43284 | xfrm-ESP Page-Cache Write | Patched in mainline ([f4c50a4034e6](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=f4c50a4034e62ab75f1d5cdd191dd5f9c77fdff4)) |
+| CVE-2026-43500 | RxRPC Page-Cache Write | Reserved; no upstream patch yet |
 
-Make your docs work for humans and AI agents alike.
-
-<Columns cols={2}>
-  <Card
-    title="Prompt component"
-    icon="robot"
-    href="/agent-ready/prompt"
-  >
-    Embed shareable AI prompts readers can copy or open in Cursor.
-  </Card>
-  <Card
-    title="Visibility"
-    icon="eye"
-    href="/agent-ready/visibility"
-  >
-    Show different content to humans and agents reading your docs.
-  </Card>
-  <Card
-    title="Contextual menu"
-    icon="bolt"
-    href="/agent-ready/contextual"
-  >
-    Give readers one-click access to Claude, ChatGPT, Cursor, and more.
-  </Card>
-  <Card
-    title="AI coding tools"
-    icon="wand-magic-sparkles"
-    href="/ai-tools/claude-code"
-  >
-    Set up Claude Code, Cursor, or Windsurf with Mintlify's skill.
-  </Card>
-</Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Note>
+Because the embargo was broken by an unrelated third party on 2026-05-07, this full technical disclosure was published at the request of linux-distros maintainers. See the [disclosure timeline](/disclosure-timeline) for details.
+</Note>

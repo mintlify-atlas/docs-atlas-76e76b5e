@@ -1,0 +1,69 @@
+{
+  "projectType": "general",
+  "projectName": "Dirty Frag",
+  "projectDescription": "A Linux kernel Local Privilege Escalation vulnerability class that chains xfrm-ESP and RxRPC page-cache write bugs to gain root on major distributions without race conditions.",
+  "theme": "aspen",
+  "primaryColor": "#7c7c7c",
+  "lightColor": "#0a0a0a",
+  "darkColor": "#c7c7c7",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Overview",
+        "groups": [
+          {
+            "group": "Introduction",
+            "pages": [
+              "introduction",
+              "affected-versions",
+              "mitigation"
+            ]
+          },
+          {
+            "group": "Technical Analysis",
+            "pages": [
+              "xfrm-esp-page-cache-write",
+              "rxrpc-page-cache-write",
+              "chaining"
+            ]
+          },
+          {
+            "group": "Exploit",
+            "pages": [
+              "running-the-exploit",
+              "exploit-internals"
+            ]
+          },
+          {
+            "group": "Disclosure",
+            "pages": [
+              "disclosure-timeline",
+              "faq"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Deterministic logic bug — no race condition required",
+    "Chains two vulnerabilities to cover each other's blind spots",
+    "Achieves root on Ubuntu, RHEL, Fedora, openSUSE, CentOS, AlmaLinux",
+    "xfrm-ESP variant: arbitrary 4-byte page-cache STORE via XFRM SA seq_hi",
+    "RxRPC variant: 8-byte in-place pcbc(fcrypt) decrypt over splice-planted page-cache frag",
+    "Works even when Copy Fail (algif_aead) mitigation is applied",
+    "Single exploit binary handles all major distributions",
+    "Does not panic the kernel on failure"
+  ],
+  "publicApiSurface": [
+    "exp.c — combined ESP + RxRPC LPE exploit (compile with: gcc -O0 -Wall -o exp exp.c -lutil)",
+    "su_lpe_main() — ESP variant: overwrites /usr/bin/su page cache with a root-shell ELF",
+    "rxrpc_lpe_main() — RxRPC variant: nulls out /etc/passwd root password field",
+    "corrupt_su() — sets up user/net namespace and performs 48 × 4-byte XFRM SA STORE triggers",
+    "do_one_trigger() — single RxRPC splice+recvmsg trigger that STOREs 8 bytes into page cache",
+    "find_K_offline_generic() — user-space brute-force of fcrypt key satisfying plaintext predicate",
+    "fcrypt_user_decrypt() — portable user-space fcrypt block cipher decrypt",
+    "add_xfrm_sa() — registers XFRM Security Association via NETLINK_XFRM with controlled seq_hi",
+    "CVE-2026-43284 (xfrm-ESP), CVE-2026-43500 (RxRPC)"
+  ]
+}

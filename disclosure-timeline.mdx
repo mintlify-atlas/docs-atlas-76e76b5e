@@ -1,0 +1,47 @@
+---
+title: "Dirty Frag disclosure timeline"
+description: "Full chronological timeline of how the xfrm-ESP and RxRPC vulnerabilities were discovered, reported, patched, and publicly disclosed after an embargo break."
+---
+
+Dirty Frag was discovered and reported by [Hyunwoo Kim (@v4bel)](https://x.com/v4bel). This page consolidates the disclosure timelines for both CVEs and explains why the full exploit was published ahead of distribution patches.
+
+<Warning>
+The embargo was broken on 2026-05-07 when an unrelated third party published detailed vulnerability information publicly. Following consultation with linux-distros maintainers, full disclosure of Dirty Frag was authorized on the same day.
+</Warning>
+
+## RxRPC Page-Cache Write (CVE-2026-43500)
+
+| Date | Event |
+|------|-------|
+| 2026-04-29 | Submitted detailed information and a weaponized exploit achieving root on Ubuntu to `security@kernel.org` |
+| 2026-04-29 | Submitted the [patch](https://lore.kernel.org/all/afKV2zGR6rrelPC7@v4bel/) for the RxRPC vulnerability to the netdev mailing list — information published publicly at this point |
+| 2026-05-07 | Submitted detailed information and exploit to the linux-distros mailing list; embargo set to 5 days with a break-clause |
+| 2026-05-07 | ESP vulnerability information published publicly by an unrelated third party, breaking the embargo |
+| 2026-05-07 | After agreement from distribution maintainers, full Dirty Frag disclosure published |
+| 2026-05-08 | CVE-2026-43500 reserved for tracking |
+
+<Note>
+No upstream patch exists for CVE-2026-43500 as of the publication date. The submitted patch adds `|| skb->data_len` to the `skb_cloned` gate in `call_event.c` and `conn_event.c`.
+</Note>
+
+## xfrm-ESP Page-Cache Write (CVE-2026-43284)
+
+| Date | Event |
+|------|-------|
+| 2026-04-30 | Submitted detailed information and weaponized exploit to `security@kernel.org` |
+| 2026-04-30 | Submitted the [patch](https://lore.kernel.org/all/afLDKSvAvMwGh7Fy@v4bel/) to the netdev mailing list — published publicly |
+| 2026-04-30 (+9h) | Kuan-Ting Chen independently submitted a vulnerability report with reproducer to `security@kernel.org` |
+| 2026-05-04 | Kuan-Ting Chen submitted the [shared-frag approach patch](https://lore.kernel.org/all/20260504073403.38854-1-h3xrabbit@gmail.com/) to netdev |
+| 2026-05-07 | Patch [merged](https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net.git/commit/?id=f4c50a4034e62ab75f1d5cdd191dd5f9c77fdff4) into the netdev tree |
+| 2026-05-07 | Submitted to linux-distros mailing list; embargo set to 5 days with break-clause |
+| 2026-05-07 | Embargo broken by third party; full disclosure authorized and published |
+| 2026-05-08 | Patch [merged into mainline](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=f4c50a4034e62ab75f1d5cdd191dd5f9c77fdff4) |
+| 2026-05-08 | CVE-2026-43284 assigned |
+
+## Why was the exploit published?
+
+The linux-distros embargo included an explicit break-clause: if a third party published the exploit during the embargo window, the full Dirty Frag disclosure would be released immediately. On 2026-05-07, detailed information and exploit code for the ESP vulnerability were published publicly by an unrelated third party. After obtaining agreement from distribution maintainers, the complete Dirty Frag document was published the same day.
+
+## Patch credits
+
+The final merged patch for CVE-2026-43284 uses the `SKBFL_SHARED_FRAG` approach submitted by Kuan-Ting Chen on 2026-05-04. The original v1 patch (submitted 2026-04-30) called `skb_cow_data()` directly in the ESP input fast path. The shared-frag approach is more robust and was selected by the netdev maintainers. Kuan-Ting Chen is credited for writing the final patch.
